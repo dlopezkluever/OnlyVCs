@@ -11,8 +11,8 @@ export function DashboardPage() {
       <div className="rounded-xl border border-border bg-surface p-8 text-center">
         <p className="text-text-muted">
           {role === 'vc'
-            ? "No posts yet. The founders are warming up... 🔥"
-            : "Your feed is empty. Time to post some thirst traps... 📸"}
+            ? 'No posts yet. The founders are warming up... 🔥'
+            : 'Your feed is empty. Time to post some thirst traps... 📸'}
         </p>
       </div>
     </div>
