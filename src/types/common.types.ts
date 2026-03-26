@@ -15,3 +15,5 @@ export type ContentType = 'text' | 'image' | 'video'
 export type ReactionType = 'interested' | 'bullish' | 'watching'
 
 export type OfferStatus = 'pending' | 'accepted' | 'declined'
+
+export type OnboardingStatus = 'unauthenticated' | 'needs-onboarding' | 'onboarded'
