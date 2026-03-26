@@ -15,12 +15,12 @@ export function App() {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
         setUser({ id: session.user.id, email: session.user.email ?? '' })
-        // Fetch profile to get role
+        // Fetch profile to get role (maybeSingle: row may not exist yet for new signups)
         supabase
           .from('profiles')
           .select('role')
           .eq('id', session.user.id)
-          .single()
+          .maybeSingle()
           .then(({ data: profile }) => {
             if (profile) {
               setRole(profile.role)
@@ -44,7 +44,7 @@ export function App() {
           .from('profiles')
           .select('role')
           .eq('id', session.user.id)
-          .single()
+          .maybeSingle()
         if (profile) {
           setRole(profile.role)
         }
