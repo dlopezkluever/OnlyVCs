@@ -49,7 +49,7 @@ export function RoleSelector() {
           .from('profiles')
           .select('role')
           .eq('id', user.id)
-          .single()
+          .maybeSingle()
         if (profile) {
           setRole(profile.role)
           navigate('/dashboard')
@@ -61,8 +61,7 @@ export function RoleSelector() {
     }
 
     setRole(selected)
-    // Route to onboarding based on role (onboarding pages will be built in 1.5/1.6)
-    navigate('/dashboard')
+    navigate('/onboarding')
   }
 
   return (
