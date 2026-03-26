@@ -36,3 +36,42 @@ export const REACTION_EMOJI = {
 export const CONTENT_TYPES = ['text', 'image', 'video'] as const
 
 export const ROLES = ['founder', 'vc'] as const
+
+export const INDUSTRIES = [
+  // Standard industries
+  { label: 'SaaS', category: 'standard' as const },
+  { label: 'Fintech', category: 'standard' as const },
+  { label: 'HealthTech', category: 'standard' as const },
+  { label: 'AI/ML', category: 'standard' as const },
+  { label: 'EdTech', category: 'standard' as const },
+  { label: 'CleanTech/Climate', category: 'standard' as const },
+  { label: 'Biotech', category: 'standard' as const },
+  { label: 'Cybersecurity', category: 'standard' as const },
+  { label: 'E-Commerce/D2C', category: 'standard' as const },
+  { label: 'PropTech', category: 'standard' as const },
+  { label: 'FoodTech', category: 'standard' as const },
+  { label: 'DevTools/Infra', category: 'standard' as const },
+  { label: 'Gaming', category: 'standard' as const },
+  { label: 'Media/Entertainment', category: 'standard' as const },
+  { label: 'Logistics/Supply Chain', category: 'standard' as const },
+  // Satirical industries
+  { label: 'AI Wrapper', category: 'satirical' as const },
+  { label: 'Uber for X', category: 'satirical' as const },
+  { label: 'Vibe-Coded', category: 'satirical' as const },
+  { label: 'Web4', category: 'satirical' as const },
+  { label: 'Blockchain (Again)', category: 'satirical' as const },
+  { label: 'Tokenized Everything', category: 'satirical' as const },
+  { label: 'Metaverse Pivot', category: 'satirical' as const },
+] as const
+
+export type Industry = (typeof INDUSTRIES)[number]
+export type IndustryCategory = Industry['category']
+
+export const MAX_AVATAR_SIZE = 5 * 1024 * 1024 // 5MB
+export const MAX_COVER_SIZE = 10 * 1024 * 1024 // 10MB
+export const ACCEPTED_IMAGE_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+]
