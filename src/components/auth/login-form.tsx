@@ -61,7 +61,7 @@ export function LoginForm() {
         .from('profiles')
         .select('role')
         .eq('id', user.id)
-        .single()
+        .maybeSingle()
 
       if (profile) {
         navigate('/dashboard')
