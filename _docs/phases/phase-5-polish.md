@@ -61,12 +61,30 @@ Elevate the app from "functional" to "impressive." Apply the full OnlyVCs design
 4. Write confirmation toast messages for all actions
 5. Ensure copy is PG-13 — funny, not crude. Double-entendre, not explicit
 
-### 5.7 — Responsive Layout Refinement
-1. Mobile: bottom tab bar nav (5 items: Home, Explore, Post, Offers, Profile)
-2. Mobile: full-width cards, appropriate touch targets (44px minimum)
-3. Tablet: collapsible sidebar, single-column content
-4. Desktop: full three-column layout (sidebar 240px + content 600px + right panel 300px)
-5. Test all breakpoints: 375px, 640px, 768px, 1024px, 1280px
+### 5.7 — Responsive Layout: Instagram-Style Sidebar (Desktop) + Bottom Nav (Mobile)
+The navigation should feel like Instagram's layout — **NOT a top horizontal nav bar**.
+
+**Desktop / wide screens (≥1024px) — Left sidebar navigation (like Instagram):**
+1. Fixed left sidebar (~72px collapsed icon-only, or ~240px expanded with labels)
+2. Sidebar items stacked vertically with outline-style icons (Lucide): Home, Explore, Create (+), Offers/Sent Offers, Profile — mirroring Instagram's sidebar icon stack
+3. Active state: gold filled icon + bold label; Inactive: gray outline icon + regular weight label
+4. OnlyVCs logo at the top of the sidebar (the flame/money logo, not text)
+5. User avatar at the bottom of the sidebar (like Instagram's profile icon at bottom)
+6. Notification badges (rose dot) on Offers icon for unread count
+7. Main content area centered, single-column feed (~600px max), with optional right panel for suggestions/trending
+
+**Mobile / narrow screens (<1024px) — Bottom tab bar navigation:**
+1. Fixed bottom tab bar with 5 items: Home, Explore, Create (+), Offers, Profile
+2. Outline-style icons; active = gold filled, inactive = gray outline
+3. Touch targets: minimum 44px
+4. Full-width cards, no sidebar
+5. Logo in a minimal top bar (just logo + notifications bell)
+
+**Tablet (768px–1024px):**
+1. Collapsed icon-only sidebar (72px) or bottom nav — test which feels better
+2. Single-column content, full-width cards
+
+Test all breakpoints: 375px, 640px, 768px, 1024px, 1280px
 
 ### 5.8 — Landing Page
 1. Design and build the public landing page (pre-auth)

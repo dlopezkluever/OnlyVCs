@@ -62,8 +62,13 @@ A usable app where users can sign up, pick a role (Founder or VC), complete onbo
 4. Step 3: Profile photo upload (optional)
 5. On complete → insert `vc_profiles` row → redirect to dashboard
 
-### 1.7 — Founder Profile Page
-1. Create `src/components/profile/profile-header.tsx` — cover image, avatar, name, tagline, stats
+### 1.7 — Founder Profile Page (OnlyFans Creator Page Style)
+1. Create `src/components/profile/profile-header.tsx` — mirrors OnlyFans creator profile layout:
+   - **Full-width banner image** at top (gradient placeholder initially, user-uploadable later). Sized like OnlyFans: wide and cinematic
+   - **Circular avatar overlapping the banner bottom-left** — sits at the boundary between banner and content, partially covering the banner's lower edge (like OnlyFans/Instagram profile pages)
+   - **Stats row** displayed prominently below the name: "Portfolio: 12 | Fund: $50M | IRR: -42%" (satirical stats — for founders: "Raised: $0 | Burn Rate: Yes | Runway: Vibes")
+   - **Big gold pill button**: primary CTA — **"Shoot Your Shot"** (for VCs viewing) or **"Subscribe"** styled like the OnlyFans subscribe button but in gold (`#d4a853`) with dark text
+   - **Bio section**: satirical VC buzzwords, tagline, industry tags
 2. Create `src/components/profile/profile-tabs.tsx` — tab navigation (🔥 Feed, 📊 Pitch Deck, 🗺️ BMC, 🎥 Demo, 💰 Shoot Your Shot)
 3. Wire profile page route (`/profile/:id`) to fetch founder data from Supabase
 4. Owner can edit: show edit controls when viewing own profile

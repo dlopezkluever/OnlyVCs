@@ -35,10 +35,22 @@ Founders can create and publish posts (text, image, video). All users see a glob
 
 ### 2.3 — Global Feed
 1. Create `src/components/feed/feed-list.tsx` — scrollable list fetching posts from Supabase (newest first)
-2. Create `src/components/feed/post-card.tsx` — avatar, username, timestamp, content, reactions, comments
+2. Create `src/components/feed/post-card.tsx` — Instagram-meets-OnlyFans card design:
+   - **Post header**: circular avatar + founder name + timestamp ("2h ago") + three-dot menu, right-aligned "Follow" button for non-subscribers
+   - **Full-width content area**: image/video takes up full card width (like Instagram posts). Most feed content should be regular "thirst-trap" style photo/video posts (PG-13 founder content — dramatically lit laptop clutching, skyline power poses, etc.), with occasional pitch-related content mixed in
+   - **Action bar below content**: icons for "Invest" (briefcase), "Pass" (hand wave), "Save" (bookmark), "Share" — styled like Instagram's like/comment/share/save row
+   - **Engagement line**: "23 VCs are interested" (like Instagram's "Liked by X and Y others")
+   - **Caption area**: founder name in bold + caption text + "...more" truncation
 3. Wire feed to both Founder and VC dashboards
 4. Clicking a founder's name/avatar in feed → navigates to their profile
 5. Implement basic pagination or infinite scroll (load more on scroll)
+
+### 2.3b — Content Blur / Paywall Effect (OnlyFans Signature)
+1. Certain premium posts (pitch decks, term sheets, cap tables) display with `backdrop-filter: blur(20px)` and a gold-tinted semi-transparent overlay
+2. Centered CTA overlay on blurred content: **"You've gotta pay to see the goods — Subscribe to see deal terms — $99/mo"** with a gold pill button
+3. Non-subscribers see the blurred teaser; subscribers (or post owner) see full content
+4. Blur intensity and gold tint create a "forbidden fruit" curiosity effect — this is THE core satirical visual gag that makes the OnlyFans parody click immediately
+5. Implement as a `<PaywallOverlay>` component wrapping the content area of qualifying posts
 
 ### 2.4 — Reactions
 1. Create `src/components/feed/reaction-bar.tsx` — three reaction buttons with counts
