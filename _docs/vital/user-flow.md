@@ -69,9 +69,19 @@ After role selection, VC completes a multi-step form:
 The founder's home screen after login/onboarding.
 
 ### Layout
-- **Top Nav**: Logo, Home (active), Explore, Offers (with unread badge count), Profile, Logout
-- **Main Content**: Global feed of all founder posts (chronological or algorithmic)
-- **Floating Action**: Quick-post button (accessible from dashboard at all times)
+- **Left Sidebar (desktop)**: OnlyVCs logo at top, vertically stacked icon navigation — Home (active), Explore, Create (+), Offers (with unread badge count), Profile. User avatar at bottom. Instagram-style layout.
+- **Bottom Tab Bar (mobile)**: Same 5 items as sidebar — Home, Explore, Create (+), Offers, Profile. Fixed at screen bottom.
+- **Main Content**: Global feed of all founder posts (chronological or algorithmic), single-column centered (~600px)
+- **Floating Action / Create (+)**: Quick-post button in nav (sidebar or bottom bar)
+
+### Feed Post Cards (Instagram-meets-OnlyFans)
+Each post in the feed follows this structure:
+- **Post header**: circular avatar + founder name + timestamp ("2h ago") + three-dot menu
+- **Full-width content area**: image/video takes full card width. Most posts are "thirst-trap" style photo/video content (PG-13 — dramatically lit founder shots, skyline power poses, etc.) with occasional pitch content mixed in
+- **Action bar**: icons for Invest (briefcase), Pass (hand wave), Save (bookmark), Share
+- **Engagement line**: "23 VCs are interested"
+- **Caption**: founder name bold + caption text + "...more" truncation
+- **Premium/paywalled posts**: content behind blur(20px) with gold tint overlay and CTA: "You've gotta pay to see the goods — Subscribe to see deal terms — $99/mo"
 
 ### Actions Available
 | Action | Destination |
@@ -79,7 +89,7 @@ The founder's home screen after login/onboarding.
 | Scroll feed | Stay on dashboard, interact with posts |
 | React to a post (💸 🚀 👀) | Inline reaction on feed |
 | Comment on a post | Threaded comment expands inline |
-| Tap quick-post button | Post creation modal/page |
+| Tap Create (+) in nav | Post creation modal/page |
 | Tap Offers nav item | Offers Inbox page |
 | Tap Explore nav item | Discovery / "Deal Flow" page |
 | Tap own profile | Founder Profile page |
@@ -98,8 +108,9 @@ The founder's home screen after login/onboarding.
 The VC's home screen after login/onboarding.
 
 ### Layout
-- **Top Nav**: Logo, Home (active), Explore, Sent Offers, Profile, Logout
-- **Main Content**: Global feed of all founder posts (same feed as founders see)
+- **Left Sidebar (desktop)**: OnlyVCs logo at top, vertically stacked icon navigation — Home (active), Explore, Create (+, hidden for VCs), Sent Offers, Profile. Same Instagram-style layout as Founder Dashboard.
+- **Bottom Tab Bar (mobile)**: Same items, fixed at screen bottom.
+- **Main Content**: Global feed of all founder posts (same feed as founders see), single-column centered (~600px)
 - **Secondary Tab**: Sent Offers tab — log of all offers with status (Pending / Accepted / Declined)
 
 ### Actions Available
@@ -123,12 +134,14 @@ The VC's home screen after login/onboarding.
 
 Accessible by: the founder themselves (edit mode) OR any other user (view mode).
 
-### Profile Header
-- Cover image (blurred bokeh style)
-- Profile photo
-- Tagline / bio
+### Profile Header (OnlyFans Creator Page Style)
+- **Full-width banner image** at top (gradient placeholder, user-uploadable). Wide and cinematic.
+- **Circular avatar overlapping the banner bottom-left** — partially covers the banner's lower edge, like OnlyFans/Instagram creator profiles
+- Founder name, tagline / bio
 - Startup name, funding stage, industry tags
+- **Stats row**: "Raised: $0 | Burn Rate: Yes | Runway: Vibes" (satirical)
 - **"Total Raised" counter** — sum of all accepted VC offer amounts
+- **Big gold pill CTA button**: "Shoot Your Shot" (for VCs viewing) or "Edit Profile" (for owner)
 
 ### Profile Tabs
 
@@ -297,18 +310,25 @@ Accessible from nav for both Founders and VCs.
 
 ## 12. Navigation Map — Connection Between Features
 
+**Navigation structure:**
+- Desktop: fixed left sidebar (Instagram-style vertical icon stack)
+- Mobile: fixed bottom tab bar
+- Items: Home, Explore, Create (+), Offers/Sent Offers, Profile
+
 ```
 Landing Page
 ├── Sign Up → Role Selection → Onboarding → Dashboard
 └── Log In → Dashboard
 
 Founder Dashboard (Home)
-├── Global Feed (view, react, comment)
-├── Quick Post → Post Creation → Feed
-├── Nav: Explore → Discovery Page
-├── Nav: Offers (badge) → Offers Inbox
+├── Global Feed (view, react, comment) — Instagram-style post cards
+│   ├── Thirst-trap photo/video posts (most content)
+│   └── Paywalled pitch content (blurred with gold CTA overlay)
+├── Sidebar/Tab: Create (+) → Post Creation → Feed
+├── Sidebar/Tab: Explore → Discovery Page
+├── Sidebar/Tab: Offers (badge) → Offers Inbox
 │   └── Offer Detail → Accept / Decline
-└── Nav: Profile → Founder Profile (edit mode)
+└── Sidebar/Tab: Profile → Founder Profile (edit mode)
     ├── 🔥 Feed tab
     ├── 📊 Pitch Deck tab
     ├── 🗺️ BMC tab
@@ -316,13 +336,13 @@ Founder Dashboard (Home)
     └── 💰 Shoot Your Shot tab (view-only for founder)
 
 VC Dashboard (Home)
-├── Global Feed (view, react, comment)
+├── Global Feed (view, react, comment) — same post cards
 ├── Feed → Tap founder → Founder Profile (view mode)
 │   └── 💰 Shoot Your Shot tab → Offer Flow (4 steps) → Submit
-├── Nav: Explore → Discovery Page → Founder Profile
-├── Nav: Sent Offers → Sent Offers List
+├── Sidebar/Tab: Explore → Discovery Page → Founder Profile
+├── Sidebar/Tab: Sent Offers → Sent Offers List
 │   └── Offer Detail (status tracking)
-└── Nav: Profile → VC Profile (edit mode)
+└── Sidebar/Tab: Profile → VC Profile (edit mode)
 ```
 
 ---
