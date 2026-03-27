@@ -28,8 +28,12 @@ export function RootLayout() {
     <div className="min-h-screen bg-background text-text-primary">
       <nav className="border-b border-border bg-surface px-4 py-3">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <Link to="/" className="text-xl font-bold text-gold">
-            OnlyVCs
+          <Link to="/" className="flex items-center">
+            <img
+              src="/onlyvcs-logo.png"
+              alt="OnlyVCs"
+              className="h-10 w-auto"
+            />
           </Link>
 
           {user && (
