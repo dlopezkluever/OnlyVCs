@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { Send } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
+import { FeedList } from '@/components/feed/feed-list'
 
 export function VcDashboard() {
   return (
@@ -12,20 +13,8 @@ export function VcDashboard() {
     >
       <h1 className="text-2xl font-bold">Deal Flow</h1>
 
-      {/* Feed placeholder */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="rounded-xl border border-border bg-surface p-8 text-center"
-      >
-        <p className="text-text-muted">
-          No posts yet. The founders are warming up... 🔥
-        </p>
-        <p className="mt-2 text-xs text-text-muted/60">
-          Discover founders in the Explore tab
-        </p>
-      </motion.div>
+      {/* Feed */}
+      <FeedList />
 
       {/* Sent Offers section */}
       <motion.div
@@ -44,7 +33,7 @@ export function VcDashboard() {
           </Badge>
         </div>
         <p className="mt-3 text-sm text-text-muted">
-          You haven't shot your shot yet. Feeling shy? 😏
+          You haven't shot your shot yet. Feeling shy?
         </p>
       </motion.div>
     </motion.div>
