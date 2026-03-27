@@ -11,46 +11,29 @@ export function App() {
   const setLoading = useAuthStore((s) => s.setLoading)
 
   useEffect(() => {
-    // Check current session on mount
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        setUser({ id: session.user.id, email: session.user.email ?? '' })
-        // Fetch profile to get role (maybeSingle: row may not exist yet for new signups)
-        supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', session.user.id)
-          .maybeSingle()
-          .then(({ data: profile }) => {
-            if (profile) {
-              setRole(profile.role)
-            }
-            setLoading(false)
-          })
-      } else {
-        setUser(null)
-        setRole(null)
-        setLoading(false)
-      }
-    })
-
-    // Listen for auth state changes
+    // Single listener handles INITIAL_SESSION (mount), SIGNED_IN, SIGNED_OUT, TOKEN_REFRESHED
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_IN' && session?.user) {
-        setUser({ id: session.user.id, email: session.user.email ?? '' })
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', session.user.id)
-          .maybeSingle()
-        if (profile) {
-          setRole(profile.role)
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      try {
+        if (session?.user) {
+          setUser({ id: session.user.id, email: session.user.email ?? '' })
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', session.user.id)
+            .maybeSingle()
+          if (profile) {
+            setRole(profile.role)
+          } else {
+            setRole(null)
+          }
+        } else {
+          setUser(null)
+          setRole(null)
         }
-      } else if (event === 'SIGNED_OUT') {
-        setUser(null)
-        setRole(null)
+      } finally {
+        setLoading(false)
       }
     })
 
