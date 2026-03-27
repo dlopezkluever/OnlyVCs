@@ -1,5 +1,9 @@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
+import { FeedTab } from '@/components/profile/tabs/feed-tab'
+import { PitchDeckTab } from '@/components/profile/tabs/pitch-deck-tab'
+import { BmcTab } from '@/components/profile/tabs/bmc-tab'
+import { DemoTab } from '@/components/profile/tabs/demo-tab'
 import type {
   ProfileData,
   FounderProfileData,
@@ -9,6 +13,7 @@ import type {
 interface ProfileTabsProps {
   profile: ProfileData
   isOwnProfile: boolean
+  onSave: (updates: Record<string, unknown>) => Promise<{ error?: string }>
 }
 
 function TabPlaceholder({ message }: { message: string }) {
@@ -19,9 +24,15 @@ function TabPlaceholder({ message }: { message: string }) {
   )
 }
 
-export function ProfileTabs({ profile, isOwnProfile }: ProfileTabsProps) {
+export function ProfileTabs({ profile, isOwnProfile, onSave }: ProfileTabsProps) {
   if (profile.role === 'founder') {
-    return <FounderTabs profile={profile as FounderProfileData} isOwnProfile={isOwnProfile} />
+    return (
+      <FounderTabs
+        profile={profile as FounderProfileData}
+        isOwnProfile={isOwnProfile}
+        onSave={onSave}
+      />
+    )
   }
   return <VcTabs profile={profile as VcProfileData} isOwnProfile={isOwnProfile} />
 }
@@ -29,9 +40,11 @@ export function ProfileTabs({ profile, isOwnProfile }: ProfileTabsProps) {
 function FounderTabs({
   profile,
   isOwnProfile,
+  onSave,
 }: {
   profile: FounderProfileData
   isOwnProfile: boolean
+  onSave: (updates: Record<string, unknown>) => Promise<{ error?: string }>
 }) {
   return (
     <Tabs defaultValue="feed">
@@ -66,40 +79,16 @@ function FounderTabs({
       </TabsList>
 
       <TabsContent value="feed">
-        <TabPlaceholder
-          message={
-            isOwnProfile
-              ? 'No posts yet. Time to post some thirst traps... 📸'
-              : "This founder hasn't posted yet. They're still warming up... 🔥"
-          }
-        />
+        <FeedTab founderId={profile.id} isOwnProfile={isOwnProfile} />
       </TabsContent>
       <TabsContent value="pitch-deck">
-        <TabPlaceholder
-          message={
-            isOwnProfile
-              ? 'Upload your pitch deck to wow VCs 📊'
-              : 'No pitch deck uploaded yet. Ask them nicely.'
-          }
-        />
+        <PitchDeckTab profile={profile} isOwnProfile={isOwnProfile} onSave={onSave} />
       </TabsContent>
       <TabsContent value="bmc">
-        <TabPlaceholder
-          message={
-            isOwnProfile
-              ? 'Your Business Model Canvas will appear here 🗺️'
-              : 'No BMC yet. Maybe they pivot too often.'
-          }
-        />
+        <BmcTab founderId={profile.id} isOwnProfile={isOwnProfile} />
       </TabsContent>
       <TabsContent value="demo">
-        <TabPlaceholder
-          message={
-            isOwnProfile
-              ? 'Add a product demo video 🎥'
-              : 'No demo available. It works on their machine though.'
-          }
-        />
+        <DemoTab profile={profile} isOwnProfile={isOwnProfile} onSave={onSave} />
       </TabsContent>
     </Tabs>
   )

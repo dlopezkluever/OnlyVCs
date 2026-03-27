@@ -49,8 +49,10 @@ export function ProfilePage() {
     }
   }
 
-  async function handleSave(updates: Record<string, unknown>) {
-    if (!user || !profile) return
+  async function handleSave(
+    updates: Record<string, unknown>,
+  ): Promise<{ error?: string }> {
+    if (!user || !profile) return { error: 'Not authenticated' }
 
     const baseFields: Record<string, unknown> = {}
     const roleFields: Record<string, unknown> = {}
@@ -65,7 +67,7 @@ export function ProfilePage() {
     }
 
     if (Object.keys(baseFields).length > 0) {
-      await supabase
+      const { error } = await supabase
         .from('profiles')
         .update(
           baseFields as {
@@ -75,17 +77,23 @@ export function ProfilePage() {
           },
         )
         .eq('id', user.id)
+      if (error) return { error: error.message }
     }
 
     if (Object.keys(roleFields).length > 0) {
       const table =
         profile.role === 'founder' ? 'founder_profiles' : 'vc_profiles'
-      await supabase.from(table).update(roleFields).eq('id', user.id)
+      const { error } = await supabase
+        .from(table)
+        .update(roleFields)
+        .eq('id', user.id)
+      if (error) return { error: error.message }
     }
 
     setIsEditing(false)
     setMobileSheetOpen(false)
     refetch()
+    return {}
   }
 
   if (isLoading) {
@@ -119,7 +127,7 @@ export function ProfilePage() {
         onSave={handleSave}
       />
 
-      <ProfileTabs profile={profile} isOwnProfile={isOwnProfile} />
+      <ProfileTabs profile={profile} isOwnProfile={isOwnProfile} onSave={handleSave} />
 
       {/* Mobile edit bottom sheet */}
       <BottomSheet open={mobileSheetOpen} onOpenChange={setMobileSheetOpen}>
