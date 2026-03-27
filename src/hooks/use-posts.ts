@@ -170,7 +170,7 @@ export function usePosts(options?: UsePostsOptions) {
   // Realtime subscription for new posts
   useEffect(() => {
     const channel = supabase
-      .channel('posts-realtime')
+      .channel(`posts-realtime-${founderId ?? 'global'}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'posts' },
@@ -178,7 +178,10 @@ export function usePosts(options?: UsePostsOptions) {
           const newPost = payload.new as PostWithAuthor
           // Don't duplicate posts we just created
           if (newPost.founder_id !== user?.id) {
-            setNewPostCount((c) => c + 1)
+            // If filtering by founder, only count posts from that founder
+            if (!founderId || newPost.founder_id === founderId) {
+              setNewPostCount((c) => c + 1)
+            }
           }
         },
       )
@@ -187,7 +190,7 @@ export function usePosts(options?: UsePostsOptions) {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [user?.id])
+  }, [user?.id, founderId])
 
   return {
     posts,
