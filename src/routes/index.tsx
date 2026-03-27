@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 
+import { PublicLayout } from '@/components/layout/public-layout'
 import { RootLayout } from '@/components/layout/root-layout'
 import { AuthGuard } from '@/components/auth/auth-guard'
 import { OnboardingGuard } from '@/components/auth/onboarding-guard'
@@ -15,23 +16,33 @@ import { ExplorePage } from '@/routes/explore'
 import { NotFoundPage } from '@/routes/not-found'
 
 export const router = createBrowserRouter([
+  // Public routes — minimal header layout
   {
-    element: <RootLayout />,
+    element: <PublicLayout />,
     children: [
-      // Public routes
       { path: '/', element: <LandingPage /> },
       { path: '/login', element: <LoginPage /> },
       { path: '/signup', element: <SignupPage /> },
+    ],
+  },
 
-      // Protected routes
+  // Protected routes — sidebar/tab-bar layout
+  {
+    element: <AuthGuard />,
+    children: [
+      // Pre-onboarding routes (no sidebar — minimal layout)
       {
-        element: <AuthGuard />,
+        element: <PublicLayout />,
         children: [
-          // Pre-onboarding routes (outside OnboardingGuard)
           { path: '/role-select', element: <RoleSelectPage /> },
           { path: '/onboarding', element: <OnboardingPage /> },
+        ],
+      },
 
-          // Post-onboarding routes (require completed onboarding)
+      // Post-onboarding routes (sidebar + tab bar)
+      {
+        element: <RootLayout />,
+        children: [
           {
             element: <OnboardingGuard />,
             children: [
@@ -44,8 +55,8 @@ export const router = createBrowserRouter([
           },
         ],
       },
-
-      { path: '*', element: <NotFoundPage /> },
     ],
   },
+
+  { path: '*', element: <NotFoundPage /> },
 ])
