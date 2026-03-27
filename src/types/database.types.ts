@@ -134,6 +134,180 @@ export interface Database {
           },
         ]
       }
+      posts: {
+        Row: {
+          id: string
+          founder_id: string
+          content_type: 'text' | 'image' | 'video'
+          text_content: string | null
+          media_url: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          founder_id: string
+          content_type: 'text' | 'image' | 'video'
+          text_content?: string | null
+          media_url?: string | null
+          created_at?: string
+        }
+        Update: {
+          founder_id?: string
+          content_type?: 'text' | 'image' | 'video'
+          text_content?: string | null
+          media_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'posts_founder_id_fkey'
+            columns: ['founder_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      reactions: {
+        Row: {
+          id: string
+          post_id: string
+          user_id: string
+          reaction_type: 'interested' | 'bullish' | 'watching'
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          post_id: string
+          user_id: string
+          reaction_type: 'interested' | 'bullish' | 'watching'
+          created_at?: string
+        }
+        Update: {
+          post_id?: string
+          user_id?: string
+          reaction_type?: 'interested' | 'bullish' | 'watching'
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'reactions_post_id_fkey'
+            columns: ['post_id']
+            isOneToOne: false
+            referencedRelation: 'posts'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'reactions_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      comments: {
+        Row: {
+          id: string
+          post_id: string
+          user_id: string
+          parent_id: string | null
+          content: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          post_id: string
+          user_id: string
+          parent_id?: string | null
+          content: string
+          created_at?: string
+        }
+        Update: {
+          post_id?: string
+          user_id?: string
+          parent_id?: string | null
+          content?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'comments_post_id_fkey'
+            columns: ['post_id']
+            isOneToOne: false
+            referencedRelation: 'posts'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'comments_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'comments_parent_id_fkey'
+            columns: ['parent_id']
+            isOneToOne: false
+            referencedRelation: 'comments'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      bmc: {
+        Row: {
+          id: string
+          founder_id: string
+          problem: string | null
+          solution: string | null
+          key_partners: string | null
+          key_activities: string | null
+          value_propositions: string | null
+          customer_relationships: string | null
+          customer_segments: string | null
+          channels: string | null
+          revenue_streams: string | null
+          cost_structure: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          founder_id: string
+          problem?: string | null
+          solution?: string | null
+          key_partners?: string | null
+          key_activities?: string | null
+          value_propositions?: string | null
+          customer_relationships?: string | null
+          customer_segments?: string | null
+          channels?: string | null
+          revenue_streams?: string | null
+          cost_structure?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          founder_id?: string
+          problem?: string | null
+          solution?: string | null
+          key_partners?: string | null
+          key_activities?: string | null
+          value_propositions?: string | null
+          customer_relationships?: string | null
+          customer_segments?: string | null
+          channels?: string | null
+          revenue_streams?: string | null
+          cost_structure?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'bmc_founder_id_fkey'
+            columns: ['founder_id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
