@@ -27,6 +27,14 @@ A location-based discovery feature parodying dating app proximity features. Show
 - Could be a toggle: "Show me hot deals nearby" vs standard explore grid
 
 ---
+### 2.3b — Content Blur / Paywall Effect (OnlyFans Signature)
+1. Certain premium posts (pitch decks, term sheets, cap tables) display with `backdrop-filter: blur(20px)` and a gold-tinted semi-transparent overlay
+2. Centered CTA overlay on blurred content: **"You've gotta invest to see the goods — Subscribe to see deal terms — $99/mo"** with a gold pill button
+3. Non-subscribers see the blurred teaser; subscribers (or post owner) see full content
+4. Blur intensity and gold tint create a "forbidden fruit" curiosity effect — this is THE core satirical visual gag that makes the OnlyFans parody click immediately
+5. Implement as a `<PaywallOverlay>` component wrapping the content area of qualifying posts
+
+---
 
 ## Stretch Goal 2: Quick Pitches — Rapid-Fire Founder Swipe Mode
 
