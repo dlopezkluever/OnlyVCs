@@ -137,6 +137,23 @@ culture. Real user accounts, dual role system (Founder vs VC).
   - [ ] Soft glows, bokeh blur on profile headers
   - [ ] Subtle gradients, smooth transitions, premium typography
   - [ ] Mobile-first responsive layout
+- [ ] **Navigation: Instagram-style layout**
+  - [ ] Desktop: fixed left sidebar with vertically stacked icon nav (Home, Explore, Create, Offers, Profile) — like Instagram's desktop sidebar
+  - [ ] Mobile: fixed bottom tab bar with same items
+  - [ ] Active state = gold filled icon; inactive = gray outline
+  - [ ] OnlyVCs logo (flame/money graphic) at top of sidebar, not plain text
+- [ ] **Feed post cards: Instagram-meets-OnlyFans style**
+  - [ ] Post header with avatar + name + timestamp
+  - [ ] Full-width media content area (most posts are "thirst-trap" photo/video content, PG-13)
+  - [ ] Action bar: Invest, Pass, Save, Share icons
+  - [ ] Engagement line: "23 VCs are interested"
+- [ ] **Content blur/paywall (OnlyFans signature gag)**
+  - [ ] Premium content (pitch decks, term sheets) shown behind `backdrop-filter: blur(20px)` with gold tint
+  - [ ] CTA overlay: "You've gotta pay to see the goods — Subscribe to see deal terms — $99/mo"
+- [ ] **Profile pages mirror OnlyFans creator pages**
+  - [ ] Full-width banner, circular avatar overlapping banner bottom-left
+  - [ ] Stats row, big gold "Shoot Your Shot" / "Subscribe" pill button
+  - [ ] Bio with satirical VC buzzwords
 - [ ] Investment slider styled seductively
   - [ ] Glowing amber track, smooth draggable thumb
   - [ ] Labels escalate in thirst visually as amount increases
