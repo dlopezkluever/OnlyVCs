@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/auth-store'
 
-export function useImageUpload(bucket: 'avatars' | 'covers') {
+export function useImageUpload(bucket: 'avatars' | 'covers' | 'posts') {
   const user = useAuthStore((s) => s.user)
   const [isUploading, setIsUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
