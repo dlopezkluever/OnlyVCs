@@ -97,9 +97,43 @@ Binary choice explore: two founder cards side by side, user picks which is "hott
 
 ---
 
+## Stretch Goal 6: "Hot Deals" Stories Bar — Instagram-Style Active Rounds
+
+### Concept
+A horizontal scrollable row of circular avatars at the top of the feed, directly inspired by Instagram's Stories bar and Patreon's creator bar. Each circle represents a founder with an active funding round, "hot" pitch, or trending content. This single element instantly makes the app feel like a real social platform.
+
+### Visual Design
+- **Circular avatars** in a horizontally scrollable row, positioned at the very top of the dashboard feed (above all post cards)
+- **Gold-to-rose gradient ring** around each avatar (mirroring Instagram's rainbow story ring, but using OnlyVCs brand gradient: `#d4a853` → `#e8567f`)
+- **Labels underneath each avatar**: contextual funding labels like "Series A", "Pre-seed", "Unicorn Alert", "Closing Soon", "Hot Round 🔥", "New Pitch"
+- First item in the row: a special "All Founders" composite avatar (like Patreon's "All creators" pill) linking to the Explore page
+- Unwatched/new stories have the bright gradient ring; already-viewed ones have a dimmed/gray ring
+- Tapping an avatar could open a full-screen "pitch story" overlay (vertical slides of key startup info) or navigate directly to the founder's profile
+
+### Tasks
+1. Create `src/components/feed/stories-bar.tsx` — horizontal scrollable container with CSS `overflow-x: auto` and snap scrolling
+2. Create `src/components/feed/story-avatar.tsx` — circular avatar with gradient ring border (conic-gradient or SVG ring), label below, and seen/unseen state
+3. Query founders with active funding rounds, recent posts, or high Heat Score to populate the bar
+4. "All Founders" first item: composite avatar group or app icon, links to `/explore`
+5. Gradient ring uses brand tokens: `--color-gold` to `--color-rose` (matching `--gradient-slider`)
+6. Dimmed state for already-viewed: ring changes to `--color-border` gray
+7. Smooth horizontal scroll with momentum; hide scrollbar (CSS `scrollbar-width: none`)
+8. Mobile: full-width, edge-to-edge scrolling; Desktop: contained within feed column width
+9. Optional future enhancement: tapping opens a full-screen "pitch story" overlay (vertical swipeable slides showing startup name, tagline, key metric, CTA to view full profile)
+
+### Considerations
+- This is one of the highest-impact visual elements — it immediately signals "social app" to users
+- Keep the bar lightweight: avatars + labels only, no heavy data fetching
+- The gradient ring is the brand signature moment — it should feel premium, not garish
+- Founders could "promote" their story spot by having active rounds or high engagement
+- Consider animating new stories in: subtle scale-up entrance
+
+---
+
 ## Priority Order
-1. **Geolocation** — highest impact, most memorable for judges
-2. **Quick Pitches** — strong "get it" factor, Grindr parody is perfect for the concept
-3. **Leaderboard** — simple to build, adds gamification
-4. **AI Captions** — impressive tech demo, crowd-pleaser
-5. **Hot or Not** — fun but lowest priority
+1. **Stories Bar ("Hot Deals")** — highest visual impact, instantly makes app feel social, relatively simple to build
+2. **Geolocation** — most memorable for judges
+3. **Quick Pitches** — strong "get it" factor, Grindr parody is perfect for the concept
+4. **Leaderboard** — simple to build, adds gamification
+5. **AI Captions** — impressive tech demo, crowd-pleaser
+6. **Hot or Not** — fun but lowest priority
