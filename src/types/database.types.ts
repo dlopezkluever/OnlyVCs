@@ -50,6 +50,7 @@ export interface Database {
           phone_number: string | null
           pitch_deck_url: string | null
           demo_url: string | null
+          demo_description: string | null
           heat_score: number
           created_at: string
           updated_at: string
@@ -65,6 +66,7 @@ export interface Database {
           phone_number?: string | null
           pitch_deck_url?: string | null
           demo_url?: string | null
+          demo_description?: string | null
           heat_score?: number
           created_at?: string
           updated_at?: string
@@ -79,6 +81,7 @@ export interface Database {
           phone_number?: string | null
           pitch_deck_url?: string | null
           demo_url?: string | null
+          demo_description?: string | null
           heat_score?: number
           updated_at?: string
         }
