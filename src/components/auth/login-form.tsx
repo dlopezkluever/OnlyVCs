@@ -55,19 +55,27 @@ export function LoginForm() {
 
     // Auth state change listener in App will handle setting user/role.
     // Check if user has a profile to determine redirect.
-    const { data: { user } } = await supabase.auth.getUser()
-    if (user) {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .maybeSingle()
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', user.id)
+          .maybeSingle()
 
-      if (profile) {
-        navigate('/dashboard')
+        if (profile) {
+          navigate('/dashboard')
+        } else {
+          navigate('/role-select')
+        }
       } else {
-        navigate('/role-select')
+        setIsLoading(false)
+        setServerError('Login succeeded but session could not be verified. Try again.')
       }
+    } catch {
+      setIsLoading(false)
+      setServerError('Something went wrong after login. Please try again.')
     }
   }
 
