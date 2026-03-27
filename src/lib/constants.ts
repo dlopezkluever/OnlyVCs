@@ -69,9 +69,19 @@ export type IndustryCategory = Industry['category']
 
 export const MAX_AVATAR_SIZE = 5 * 1024 * 1024 // 5MB
 export const MAX_COVER_SIZE = 10 * 1024 * 1024 // 10MB
+export const MAX_POST_IMAGE_SIZE = 10 * 1024 * 1024 // 10MB
 export const ACCEPTED_IMAGE_TYPES = [
   'image/jpeg',
   'image/png',
   'image/webp',
   'image/gif',
 ]
+
+export const FEED_PAGE_SIZE = 10
+
+export const ACCEPTED_VIDEO_HOSTS = [
+  'youtube.com',
+  'youtu.be',
+  'vimeo.com',
+  'loom.com',
+] as const
