@@ -36,26 +36,25 @@ export function LoginForm() {
     }
 
     setIsLoading(true)
-    const { error } = await supabase.auth.signInWithPassword({
-      email: result.data.email,
-      password: result.data.password,
-    })
-
-    if (error) {
-      setIsLoading(false)
-      if (error.message.includes('Invalid login credentials')) {
-        setServerError('Invalid email or password. Double-check and try again.')
-      } else if (error.message.includes('Email not confirmed')) {
-        setServerError('Please confirm your email before logging in.')
-      } else {
-        setServerError(error.message)
-      }
-      return
-    }
-
-    // Auth state change listener in App will handle setting user/role.
-    // Check if user has a profile to determine redirect.
     try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: result.data.email,
+        password: result.data.password,
+      })
+
+      if (error) {
+        if (error.message.includes('Invalid login credentials')) {
+          setServerError('Invalid email or password. Double-check and try again.')
+        } else if (error.message.includes('Email not confirmed')) {
+          setServerError('Please confirm your email before logging in.')
+        } else {
+          setServerError(error.message)
+        }
+        return
+      }
+
+      // Auth listener in App.tsx already set user + started role fetch.
+      // Determine redirect by checking if the user has a profile.
       const { data: { user } } = await supabase.auth.getUser()
       if (user) {
         const { data: profile } = await supabase
@@ -64,18 +63,14 @@ export function LoginForm() {
           .eq('id', user.id)
           .maybeSingle()
 
-        if (profile) {
-          navigate('/dashboard')
-        } else {
-          navigate('/role-select')
-        }
+        navigate(profile ? '/dashboard' : '/role-select')
       } else {
-        setIsLoading(false)
         setServerError('Login succeeded but session could not be verified. Try again.')
       }
     } catch {
+      setServerError('Could not reach the server. Please check your connection and try again.')
+    } finally {
       setIsLoading(false)
-      setServerError('Something went wrong after login. Please try again.')
     }
   }
 
