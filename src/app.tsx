@@ -11,30 +11,31 @@ export function App() {
   const setLoading = useAuthStore((s) => s.setLoading)
 
   useEffect(() => {
-    // Single listener handles INITIAL_SESSION (mount), SIGNED_IN, SIGNED_OUT, TOKEN_REFRESHED
+    // Single listener handles INITIAL_SESSION (mount), SIGNED_IN, SIGNED_OUT, TOKEN_REFRESHED.
+    // IMPORTANT: callback is intentionally NOT async — setLoading(false) must fire
+    // synchronously so AuthGuard never blocks on a database query.
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      try {
-        if (session?.user) {
-          setUser({ id: session.user.id, email: session.user.email ?? '' })
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('role')
-            .eq('id', session.user.id)
-            .maybeSingle()
-          if (profile) {
-            setRole(profile.role)
-          } else {
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        setUser({ id: session.user.id, email: session.user.email ?? '' })
+        // Fetch role in background — never blocks auth resolution
+        supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', session.user.id)
+          .maybeSingle()
+          .then(({ data: profile }) => {
+            setRole(profile?.role ?? null)
+          })
+          .catch(() => {
             setRole(null)
-          }
-        } else {
-          setUser(null)
-          setRole(null)
-        }
-      } finally {
-        setLoading(false)
+          })
+      } else {
+        setUser(null)
+        setRole(null)
       }
+      setLoading(false)
     })
 
     return () => {
