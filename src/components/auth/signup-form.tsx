@@ -41,26 +41,31 @@ export function SignupForm() {
     }
 
     setIsLoading(true)
-    const { error } = await supabase.auth.signUp({
-      email: result.data.email,
-      password: result.data.password,
-    })
+    try {
+      const { error } = await supabase.auth.signUp({
+        email: result.data.email,
+        password: result.data.password,
+      })
 
-    if (error) {
-      setIsLoading(false)
-      if (error.message.includes('already registered')) {
-        setServerError('An account with this email already exists. Try logging in.')
-      } else if (error.message.includes('valid email')) {
-        setServerError('Please enter a valid email address.')
-      } else if (error.message.includes('weak password') || error.message.includes('at least')) {
-        setServerError('Password is too weak. Use at least 6 characters.')
-      } else {
-        setServerError(error.message)
+      if (error) {
+        if (error.message.includes('already registered')) {
+          setServerError('An account with this email already exists. Try logging in.')
+        } else if (error.message.includes('valid email')) {
+          setServerError('Please enter a valid email address.')
+        } else if (error.message.includes('weak password') || error.message.includes('at least')) {
+          setServerError('Password is too weak. Use at least 6 characters.')
+        } else {
+          setServerError(error.message)
+        }
+        return
       }
-      return
-    }
 
-    navigate('/role-select')
+      navigate('/role-select')
+    } catch {
+      setServerError('Could not reach the server. Please check your connection and try again.')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
