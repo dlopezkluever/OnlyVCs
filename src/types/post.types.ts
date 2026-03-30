@@ -4,20 +4,20 @@ import type { ReactionType } from './common.types'
 type PostRow = Database['public']['Tables']['posts']['Row']
 type CommentRow = Database['public']['Tables']['comments']['Row']
 
+export interface PostAuthorFounder {
+  startup_name: string
+}
+
 export interface PostAuthorProfile {
   id: string
   display_name: string | null
   avatar_url: string | null
   role: 'founder' | 'vc'
-}
-
-export interface PostAuthorFounder {
-  startup_name: string
+  founder_profiles: PostAuthorFounder | null
 }
 
 export interface PostWithAuthor extends PostRow {
   profiles: PostAuthorProfile
-  founder_profiles: PostAuthorFounder
 }
 
 export type ReactionCounts = Record<ReactionType, number>
