@@ -25,7 +25,7 @@ export function PostCard({ post }: PostCardProps) {
   const comments = useComments(post.id)
 
   const authorName =
-    post.profiles.display_name ?? post.founder_profiles.startup_name
+    post.profiles.display_name ?? post.profiles.founder_profiles?.startup_name
   const authorInitial = authorName?.charAt(0).toUpperCase() ?? '?'
   const totalReactions = counts.interested + counts.bullish + counts.watching
 
@@ -59,7 +59,7 @@ export function PostCard({ post }: PostCardProps) {
               {authorName}
             </span>
             <span className="truncate text-xs text-text-muted">
-              {post.founder_profiles.startup_name}
+              {post.profiles.founder_profiles?.startup_name}
             </span>
           </button>
           <span className="text-xs text-text-muted">
