@@ -10,7 +10,7 @@ interface UsePostsOptions {
 }
 
 const POST_SELECT =
-  '*, profiles!posts_founder_id_fkey(id, display_name, avatar_url, role), founder_profiles!posts_founder_id_fkey(startup_name)'
+  '*, profiles!posts_founder_id_fkey(id, display_name, avatar_url, role, founder_profiles(startup_name))'
 
 async function queryPosts(founderId?: string, cursor?: string) {
   let query = supabase
