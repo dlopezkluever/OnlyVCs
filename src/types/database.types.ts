@@ -311,12 +311,107 @@ export interface Database {
           },
         ]
       }
+      offers: {
+        Row: {
+          id: string
+          vc_id: string
+          founder_id: string
+          status: 'pending' | 'accepted' | 'declined'
+          amount: number
+          deal_type: 'equity' | 'cash-equity-hybrid' | 'royalty' | 'contingent' | 'safe' | 'convertible'
+          equity_percent: number | null
+          cash_amount: number | null
+          repayment_cap: number | null
+          revenue_share_percent: number | null
+          milestone_description: string | null
+          trigger_condition: string | null
+          valuation_cap: number | null
+          discount_rate: number | null
+          meeting_slot_1: string | null
+          meeting_slot_2: string | null
+          meeting_slot_3: string | null
+          meeting_location: string | null
+          personal_note: string | null
+          is_read: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          vc_id: string
+          founder_id: string
+          status?: 'pending' | 'accepted' | 'declined'
+          amount: number
+          deal_type: 'equity' | 'cash-equity-hybrid' | 'royalty' | 'contingent' | 'safe' | 'convertible'
+          equity_percent?: number | null
+          cash_amount?: number | null
+          repayment_cap?: number | null
+          revenue_share_percent?: number | null
+          milestone_description?: string | null
+          trigger_condition?: string | null
+          valuation_cap?: number | null
+          discount_rate?: number | null
+          meeting_slot_1?: string | null
+          meeting_slot_2?: string | null
+          meeting_slot_3?: string | null
+          meeting_location?: string | null
+          personal_note?: string | null
+          is_read?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          vc_id?: string
+          founder_id?: string
+          status?: 'pending' | 'accepted' | 'declined'
+          amount?: number
+          deal_type?: 'equity' | 'cash-equity-hybrid' | 'royalty' | 'contingent' | 'safe' | 'convertible'
+          equity_percent?: number | null
+          cash_amount?: number | null
+          repayment_cap?: number | null
+          revenue_share_percent?: number | null
+          milestone_description?: string | null
+          trigger_condition?: string | null
+          valuation_cap?: number | null
+          discount_rate?: number | null
+          meeting_slot_1?: string | null
+          meeting_slot_2?: string | null
+          meeting_slot_3?: string | null
+          meeting_location?: string | null
+          personal_note?: string | null
+          is_read?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'offers_vc_id_fkey'
+            columns: ['vc_id']
+            isOneToOne: false
+            referencedRelation: 'vc_profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'offers_founder_id_fkey'
+            columns: ['founder_id']
+            isOneToOne: false
+            referencedRelation: 'founder_profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_offer: {
+        Args: { offer_id: string }
+        Returns: undefined
+      }
+      decline_offer: {
+        Args: { offer_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
