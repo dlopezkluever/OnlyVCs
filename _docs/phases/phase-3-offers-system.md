@@ -27,6 +27,8 @@ The full investment offer flow works end-to-end: VCs can submit offers via the 4
 3. Create DB function: `accept_offer(offer_id)` — atomically updates status to 'accepted' and increments `founder_profiles.total_raised`
 4. Add indexes on `founder_id + status` and `vc_id + status`
 5. Regenerate TypeScript types
+Resume this session with:───────────────
+claude --resume "db-offers-table-schema"
 
 ### 3.2 — Investment Slider (Step 1)
 1. Create `src/components/offers/investment-slider.tsx` — custom styled slider
