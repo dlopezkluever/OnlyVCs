@@ -9,6 +9,7 @@ import { useImageUpload } from '@/hooks/use-image-upload'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ProfileEditForm } from '@/components/profile/profile-edit-form'
+import { OfferWizard } from '@/components/offers/shoot-your-shot/offer-wizard'
 import { ACCEPTED_IMAGE_TYPES } from '@/lib/constants'
 import type {
   ProfileData,
@@ -90,6 +91,7 @@ export function ProfileHeader({
   const [pendingAvatarUrl, setPendingAvatarUrl] = useState<string | null>(null)
   const [pendingCoverUrl, setPendingCoverUrl] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
+  const [wizardOpen, setWizardOpen] = useState(false)
 
   const displayAvatar = pendingAvatarUrl || profile.avatar_url
   const displayCover = pendingCoverUrl || profile.cover_url
@@ -132,7 +134,7 @@ export function ProfileHeader({
       return { label: 'Edit Profile', onClick: onEditToggle }
     }
     if (viewerRole === 'vc' && isFounder) {
-      return { label: 'Shoot Your Shot', onClick: () => {} }
+      return { label: 'Shoot Your Shot', onClick: () => setWizardOpen(true) }
     }
     if (viewerRole === 'founder' && !isFounder) {
       return { label: 'View Deal Flow', onClick: () => {} }
@@ -317,6 +319,16 @@ export function ProfileHeader({
           )}
         </div>
       </div>
+
+      {/* Shoot Your Shot wizard — only rendered for VCs viewing a founder */}
+      {viewerRole === 'vc' && isFounder && (
+        <OfferWizard
+          open={wizardOpen}
+          onOpenChange={setWizardOpen}
+          founderId={profile.id}
+          targetRaise={(profile as FounderProfileData).target_raise}
+        />
+      )}
     </motion.div>
   )
 }
