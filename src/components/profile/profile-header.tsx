@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Camera, MapPin, Pencil } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
+import { formatCurrency } from '@/lib/format'
 import { useAuthStore } from '@/stores/auth-store'
 import { useImageUpload } from '@/hooks/use-image-upload'
 import { Badge } from '@/components/ui/badge'
@@ -17,12 +18,6 @@ import type {
 } from '@/types/profile.types'
 
 // ── Helpers ──
-
-function formatCurrency(amount: number): string {
-  if (amount >= 1_000_000) return `$${(amount / 1_000_000).toFixed(1)}M`
-  if (amount >= 1_000) return `$${(amount / 1_000).toFixed(0)}K`
-  return `$${amount}`
-}
 
 function formatStage(stage: string | null): string {
   if (!stage) return 'Vibing'
