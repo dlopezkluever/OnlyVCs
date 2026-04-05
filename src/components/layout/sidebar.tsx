@@ -3,6 +3,7 @@ import { Home, Compass, Mail, Send, User, LogOut } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
+import { useOfferCountStore } from '@/stores/offer-count-store'
 import { supabase } from '@/lib/supabase'
 
 export function Sidebar() {
@@ -10,6 +11,7 @@ export function Sidebar() {
   const navigate = useNavigate()
   const role = useAuthStore((s) => s.role)
   const logout = useAuthStore((s) => s.logout)
+  const pendingCount = useOfferCountStore((s) => s.pendingCount)
 
   async function handleLogout() {
     await supabase.auth.signOut()
@@ -60,7 +62,14 @@ export function Sidebar() {
                   : 'text-text-muted hover:bg-surface-hover hover:text-text-primary',
               )}
             >
-              <Icon className="h-5 w-5" />
+              <div className="relative">
+                <Icon className="h-5 w-5" />
+                {item.to === '/offers' && role === 'founder' && pendingCount > 0 && (
+                  <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold text-[10px] font-bold text-background">
+                    {pendingCount > 9 ? '9+' : pendingCount}
+                  </span>
+                )}
+              </div>
             </Link>
           )
         })}
