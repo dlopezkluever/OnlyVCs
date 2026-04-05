@@ -6,13 +6,21 @@ import type { Database } from '@/types/database.types'
 type OfferRow = Database['public']['Tables']['offers']['Row']
 type OfferInsert = Database['public']['Tables']['offers']['Insert']
 
+// ── Nested profile data (display_name & avatar_url live on profiles, not role tables) ──
+
+interface ProfileEmbed {
+  display_name: string | null
+  avatar_url: string | null
+}
+
 // ── Offer with joined VC profile (for founder inbox) ──
 
 export type OfferWithVc = OfferRow & {
   vc_profiles: {
     id: string
     fund_name: string
-  } & Record<string, unknown>
+    profiles: ProfileEmbed | null
+  }
 }
 
 // ── Offer with joined founder profile (for VC sent offers) ──
@@ -21,16 +29,18 @@ export type OfferWithFounder = OfferRow & {
   founder_profiles: {
     id: string
     startup_name: string
-  } & Record<string, unknown>
+    phone_number: string | null
+    profiles: ProfileEmbed | null
+  }
 }
 
 // ── Selects ──
 
 const FOUNDER_OFFER_SELECT =
-  '*, vc_profiles!offers_vc_id_fkey(id, fund_name, display_name, avatar_url)'
+  '*, vc_profiles(id, fund_name, profiles(display_name, avatar_url))'
 
 const VC_OFFER_SELECT =
-  '*, founder_profiles!offers_founder_id_fkey(id, startup_name, display_name, avatar_url)'
+  '*, founder_profiles(id, startup_name, phone_number, profiles(display_name, avatar_url))'
 
 // ── useOfferCounts ──
 
@@ -222,5 +232,21 @@ export async function createOffer(
     return { error: error.message }
   }
 
+  return { error: null }
+}
+
+// ── acceptOffer ──
+
+export async function acceptOffer(offerId: string): Promise<{ error: string | null }> {
+  const { error } = await supabase.rpc('accept_offer', { offer_id: offerId })
+  if (error) return { error: error.message }
+  return { error: null }
+}
+
+// ── declineOffer ──
+
+export async function declineOffer(offerId: string): Promise<{ error: string | null }> {
+  const { error } = await supabase.rpc('decline_offer', { offer_id: offerId })
+  if (error) return { error: error.message }
   return { error: null }
 }
