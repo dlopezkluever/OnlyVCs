@@ -59,9 +59,11 @@ claude --resume "db-offers-table-schema"
 5. Show satirical confirmation toast: "Offer sent. Try not to refresh every 30 seconds. 👀"
 
 ### 3.6 — 💰 Tab Integration
+DEFERED AND NOT IMPLEMENTED: {
 1. Wire the "Shoot Your Shot" wizard into the 💰 tab on founder profiles
 2. Tab only shows the wizard for VC users viewing a founder's profile
 3. For the founder viewing their own profile: show a teaser message or summary of received offers
+}
 4. For other founders viewing: tab is hidden or shows "VCs only" message
 5. Create `src/hooks/use-offers.ts` — offer CRUD operations
 

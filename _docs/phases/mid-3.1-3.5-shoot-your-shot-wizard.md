@@ -1414,3 +1414,212 @@ This is NOT implemented in this plan — it's the responsibility of task 3.6 (Ta
 | `sonner` | latest | Toast notifications |
 
 No other new dependencies. @base-ui/react/slider, framer-motion, react-hook-form, zod, date-fns, and lucide-react are all already installed.
+
+
+-------
+
+# Plan: Features 3.7–3.10 — Offers Inbox, Accept/Decline, VC Sent, Realtime
+
+## Context
+
+Features 3.1–3.6 of _docs/phases/phase-3-offers-system.md are complete: the offers DB schema, wizard UI, and CRUD hooks all exist. The `/offers` route is a stub. DB functions `accept_offer` and `decline_offer` exist but aren't called from the frontend. No realtime subscriptions exist yet. This plan implements the remaining offer lifecycle: founders viewing/acting on received offers, VCs tracking sent offers, and live status sync.
+
+---
+
+## Architecture Decisions
+
+- **Single `/offers` route** — role-based rendering (founder inbox vs VC sent offers)
+- **Detail view as modal** — Modal on desktop, BottomSheet on mobile (matches wizard pattern)
+- **Filter tabs** for founder inbox (Pending/Accepted/Declined) using existing Tabs component
+- **UI-level phone gating** — phone shown in VC detail view only when `status === 'accepted'`
+- **Badge = pending count** — not `is_read` based
+- **Generic realtime hook** — `useRealtime(opts)` reusable for future features
+- **Zustand store for badge count** — lives in root layout, stays synced via realtime
+
+---
+
+## Files to Create (7 new)
+
+| # | File | Purpose |
+|---|------|---------|
+| 1 | `src/hooks/use-realtime.ts` | Generic Supabase Realtime subscription hook |
+| 2 | `src/stores/offer-count-store.ts` | Zustand store for pending badge count |
+| 3 | `src/hooks/use-offer-count-sync.ts` | Fetches + realtime-syncs pending count into store |
+| 4 | `src/components/offers/offer-status-badge.tsx` | Status badge (pending/accepted/declined) |
+| 5 | `src/components/offers/offer-card.tsx` | Card for offer list items |
+| 6 | `src/components/offers/offer-detail.tsx` | Modal/BottomSheet detail view with accept/decline |
+| 7 | (none — `src/routes/offers.tsx` is a rewrite) | |
+
+## Files to Modify (5 existing)
+
+| File | Change |
+|------|--------|
+| `src/hooks/use-offers.ts` | Add `acceptOffer()`, `declineOffer()`, add `phone_number` to VC select + type |
+| `src/routes/offers.tsx` | Full rewrite → FounderInbox + VcSentOffers sub-components |
+| `src/components/layout/root-layout.tsx` | Call `useOfferCountSync()` |
+| `src/components/layout/sidebar.tsx` | Render pending badge on offers nav item |
+| `src/components/layout/bottom-tab-bar.tsx` | Same badge treatment |
+
+---
+
+## Implementation Steps
+
+### Step 1 — `src/hooks/use-realtime.ts` (new)
+
+Generic hook wrapping Supabase Realtime postgres_changes:
+
+```ts
+interface UseRealtimeOptions {
+  table: string
+  schema?: string           // default 'public'
+  event?: 'INSERT' | 'UPDATE' | 'DELETE' | '*'  // default '*'
+  filter?: string           // e.g. 'founder_id=eq.abc-123'
+  onPayload: (payload) => void
+  enabled?: boolean         // default true
+}
+```
+
+- Creates channel from `table + filter + event` for stable identity
+- `useRef` for `onPayload` callback to avoid re-subscribing on every render
+- Cleanup: `supabase.removeChannel(channel)` in effect return
+- `enabled` flag prevents subscribing with undefined filter values
+
+### Step 2 — `src/hooks/use-offers.ts` (modify)
+
+**A.** Add `phone_number` to `VC_OFFER_SELECT`:
+```
+'*, founder_profiles!offers_founder_id_fkey(id, startup_name, display_name, avatar_url, phone_number)'
+```
+
+**B.** Update `OfferWithFounder` type to include `phone_number: string | null`
+
+**C.** Add two RPC wrapper functions:
+```ts
+export async function acceptOffer(offerId: string): Promise<{ error: string | null }>
+export async function declineOffer(offerId: string): Promise<{ error: string | null }>
+```
+Both call `supabase.rpc('accept_offer' | 'decline_offer', { offer_id: offerId })`.
+
+### Step 3 — `src/components/offers/offer-status-badge.tsx` (new)
+
+Small component using existing `Badge` from `src/components/ui/badge.tsx`:
+- `pending` → `bg-gold/15 text-gold border-gold/30`
+- `accepted` → `bg-emerald-500/15 text-emerald-400 border-emerald-500/30`
+- `declined` → `bg-rose/15 text-rose border-rose/30`
+
+### Step 4 — `src/components/offers/offer-card.tsx` (new)
+
+Props: `{ offer: OfferWithVc | OfferWithFounder, role: 'founder' | 'vc', onClick: () => void }`
+
+Layout (horizontal row in a clickable card):
+- **Left**: Avatar (VC or founder)
+- **Center**: Name (fund_name / startup_name), display_name subtitle, `formatCurrency(amount)` in gold, deal type icon+label from `DEAL_TYPE_CONFIG`
+- **Right**: `OfferStatusBadge`, relative time
+- Declined offers for VC: `opacity-50`
+- Uses `motion.button` with `whileTap` scale (matches deal-type-tile pattern)
+
+Reuses: `formatCurrency` from `src/lib/format.ts`, `DEAL_TYPE_CONFIG` from `src/components/offers/deal-type-tile.tsx`
+
+### Step 5 — `src/components/offers/offer-detail.tsx` (new)
+
+Responsive wrapper: Modal on desktop (≥768px), BottomSheet on mobile — same pattern as `offer-wizard.tsx:242-270`.
+
+Inner content sections:
+1. **Profile header** — avatar + name + display_name
+2. **Deal terms** — amount (large gold), deal type with icon, all non-null conditional fields. Replicates the `ReviewSection` / `Detail` helper pattern from `step-review.tsx:71-89` (inline, not imported — they're form-context-dependent there)
+3. **Meeting details** — slots formatted with `toLocaleString()`, location
+4. **Personal note** — italic blockquote style
+5. **Phone number** (VC view only, accepted only) — prominent display with `Phone` icon. Null → "No phone on file"
+6. **Action buttons** (founder view only, pending only) — Accept (gold) + Decline (destructive), disabled during `isActioning` loading state
+
+### Step 6 — `src/routes/offers.tsx` (rewrite)
+
+Top-level: role switch → `<FounderInbox>` or `<VcSentOffers>`
+
+**FounderInbox**:
+- `useFounderOffers(userId)` for data
+- Derive counts client-side from offers array (avoids extra DB call, stays in sync with list)
+- `useState` for `selectedOffer` + `detailOpen`
+- Tabs: Pending (N) / Accepted (N) / Declined (N) — using existing Tabs "line" variant with gold active state
+- Client-side filter: `offers.filter(o => o.status === activeTab)`
+- Realtime: `useRealtime({ table: 'offers', filter: 'founder_id=eq.{userId}', onPayload: refetch })`
+- Accept handler: calls `acceptOffer(id)` → toast → close modal → refetch
+- Decline handler: calls `declineOffer(id)` → toast → close modal → refetch
+- Empty states per tab with satirical copy
+
+**VcSentOffers**:
+- `useVcOffers(userId)` for data
+- Flat list (no tabs — simpler for VCs)
+- Realtime: `useRealtime({ table: 'offers', event: 'UPDATE', filter: 'vc_id=eq.{userId}', onPayload: refetch })`
+- Click opens detail modal in read-only mode (no action buttons)
+
+**Toast copy**:
+- Accept: `"They said yes. First base secured... now close the deal. 😏"` (or similar innuendo)
+- Decline: `"Left on read. Brutal. 💀"`
+
+### Step 7 — Badge count system
+
+**`src/stores/offer-count-store.ts`** (new) — minimal Zustand store:
+```ts
+{ pendingCount: number, setPendingCount: (n) => void }
+```
+
+**`src/hooks/use-offer-count-sync.ts`** (new) — hook that:
+1. If role = founder: fetches pending count on mount via `select('id', { count: 'exact', head: true }).eq('status', 'pending')`
+2. Subscribes to realtime on `offers` table filtered by `founder_id`
+3. On any change: refetches count → updates store
+4. If role ≠ founder: sets count to 0
+
+**`src/components/layout/root-layout.tsx`** — add `useOfferCountSync()` call at top of component.
+
+**`src/components/layout/sidebar.tsx`** — import `useOfferCountStore`, show gold badge dot on offers icon when `pendingCount > 0`:
+```tsx
+<span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold text-[10px] font-bold text-background">
+  {pendingCount > 9 ? '9+' : pendingCount}
+</span>
+```
+
+**`src/components/layout/bottom-tab-bar.tsx`** — same badge pattern.
+
+---
+
+## Build Order
+
+```
+1. use-realtime.ts  ←  no deps
+2. use-offers.ts modifications  ←  no deps (parallel with 1)
+3. offer-count-store.ts  ←  no deps (parallel with 1-2)
+4. offer-status-badge.tsx  ←  no deps
+5. offer-card.tsx  ←  depends on 2 (types), 4 (badge)
+6. offer-detail.tsx  ←  depends on 2 (types + actions), 4 (badge)
+7. offers.tsx  ←  depends on 1, 2, 5, 6
+8. use-offer-count-sync.ts  ←  depends on 1, 3
+9. root-layout.tsx  ←  depends on 8
+10. sidebar.tsx + bottom-tab-bar.tsx  ←  depends on 3 (parallel)
+```
+
+---
+
+## Edge Cases
+
+- **No offers**: satirical empty states per tab (founder) / single empty state (VC)
+- **Rapid accept/decline**: disable both buttons during `isActioning`
+- **Phone is null**: "No phone on file — they're playing hard to get"
+- **Realtime drops**: Supabase auto-reconnects; worst case = stale list until next nav
+- **Badge overflow**: cap at "9+"
+- **Declined VC cards**: `opacity-50` for visual distinction
+
+---
+
+## Verification
+
+1. **Founder flow**: Log in as founder → navigate to /offers → see tabs with counts → click offer card → detail modal opens → accept → toast fires, status updates, tab counts change → decline another → same flow
+2. **VC flow**: Log in as VC → /offers → see flat list of sent offers → click one → detail shows full terms → no action buttons visible
+3. **Realtime**: Open two browsers (founder + VC) → VC sends offer via wizard → founder sees it appear without refresh → founder accepts → VC sees status change live
+4. **Badge**: Founder receives offer → badge appears on nav → founder accepts/declines all → badge disappears
+5. **Mobile**: Repeat on narrow viewport → bottom sheet instead of modal, bottom tab bar shows badge
+6. **Phone sharing**: VC views accepted offer detail → phone number visible. Pending/declined → no phone shown
+
+---
+
+I feel like this 
