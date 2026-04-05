@@ -136,9 +136,6 @@ export function ProfileHeader({
     if (viewerRole === 'vc' && isFounder) {
       return { label: 'Shoot Your Shot', onClick: () => setWizardOpen(true) }
     }
-    if (viewerRole === 'founder' && !isFounder) {
-      return { label: 'View Deal Flow', onClick: () => {} }
-    }
     return null
   }
 
