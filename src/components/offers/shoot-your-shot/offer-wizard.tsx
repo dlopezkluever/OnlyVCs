@@ -3,8 +3,8 @@ import { useForm, FormProvider } from 'react-hook-form'
 import { AnimatePresence, motion } from 'framer-motion'
 import { toast } from 'sonner'
 
-import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/auth-store'
+import { createOffer } from '@/hooks/use-offers'
 import { Modal, ModalHeader } from '@/components/ui/modal'
 import { BottomSheet, BottomSheetHeader } from '@/components/ui/bottom-sheet'
 import { StepIndicator } from '@/components/onboarding/step-indicator'
@@ -130,12 +130,11 @@ function OfferWizardForm({
     const values = form.getValues()
     const filledSlots = (values.meetingSlots || []).filter(Boolean)
 
-    const { error } = await supabase.from('offers').insert({
+    const { error } = await createOffer({
       vc_id: user.id,
       founder_id: founderId,
       amount: values.amount,
       deal_type: values.dealType,
-      // Deal-specific fields (nulls for irrelevant ones)
       equity_percent: values.equity_percent ?? null,
       cash_amount: values.cash_amount ?? null,
       repayment_cap: values.repayment_cap ?? null,
@@ -144,7 +143,6 @@ function OfferWizardForm({
       trigger_condition: values.trigger_condition ?? null,
       valuation_cap: values.valuation_cap ?? null,
       discount_rate: values.discount_rate ?? null,
-      // Meeting fields
       meeting_slot_1: filledSlots[0] ? new Date(filledSlots[0]).toISOString() : null,
       meeting_slot_2: filledSlots[1] ? new Date(filledSlots[1]).toISOString() : null,
       meeting_slot_3: filledSlots[2] ? new Date(filledSlots[2]).toISOString() : null,
@@ -155,11 +153,7 @@ function OfferWizardForm({
     setIsSubmitting(false)
 
     if (error) {
-      if (error.message.includes('idx_offers_unique_pending')) {
-        setServerError("You already have a pending offer with this founder. Play it cool.")
-      } else {
-        setServerError(error.message)
-      }
+      setServerError(error)
       return
     }
 
