@@ -3,10 +3,12 @@ import { Home, Compass, Mail, Send, User } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
+import { useOfferCountStore } from '@/stores/offer-count-store'
 
 export function BottomTabBar() {
   const location = useLocation()
   const role = useAuthStore((s) => s.role)
+  const pendingCount = useOfferCountStore((s) => s.pendingCount)
 
   const navItems = [
     { to: '/dashboard', label: 'Home', icon: Home },
@@ -39,7 +41,14 @@ export function BottomTabBar() {
                 : 'text-text-muted hover:text-text-primary',
             )}
           >
-            <Icon className="h-5 w-5" />
+            <div className="relative">
+              <Icon className="h-5 w-5" />
+              {item.to === '/offers' && role === 'founder' && pendingCount > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold text-[10px] font-bold text-background">
+                  {pendingCount > 9 ? '9+' : pendingCount}
+                </span>
+              )}
+            </div>
             <span className="text-[10px]">{item.label}</span>
           </Link>
         )
