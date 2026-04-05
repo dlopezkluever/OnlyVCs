@@ -3,8 +3,10 @@ import { Toaster } from 'sonner'
 
 import { Sidebar } from '@/components/layout/sidebar'
 import { BottomTabBar } from '@/components/layout/bottom-tab-bar'
+import { useOfferCountSync } from '@/hooks/use-offer-count-sync'
 
 export function RootLayout() {
+  useOfferCountSync()
   return (
     <div className="min-h-screen bg-background text-text-primary">
       <Sidebar />
